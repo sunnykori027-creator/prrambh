@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Cozy Note 🧸</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: #e6f7ff; /* Soft, friendly sky blue */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .phone {
+      width: 340px;
+      height: 600px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 40px;
+      border: 8px solid #cceeff; /* Matching light border */
+      box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Progress bar */
+    .progress-container {
+        position: absolute;
+        top: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60%;
+        height: 4px;
+        background: #f0f0f0;
+        border-radius: 2px;
+    }
+    .progress-bar {
+        height: 100%;
+        width: 20%;
+        background: #99ddff;
+        transition: width 0.5s ease;
+    }
+
+    .screen {
+      padding: 30px;
+      text-align: center;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    h1 { font-size: 24px; color: #33bbff; margin-bottom: 10px; }
+    p { font-size: 16px; color: #555; line-height: 1.6; min-height: 50px;}
+
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 30px;
+      background: #33bbff;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(51, 187, 255, 0.2);
+    }
+
+    button:active { transform: scale(0.95); }
+
+    #no-btn {
+      background: #ccc;
+      position: absolute;
+    }
+
+    .tap-circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 45px;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(51, 187, 255, 0.3); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(51, 187, 255, 0); }
+      100% { transform: scale(1); }
+    }
+
+    .floating-bear {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUp 3.5s ease-in forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateY(-550px) rotate(20deg) scale(1.4); opacity: 0; }
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="phone" id="phone-body">
+  <div class="progress-container"><div class="progress-bar" id="progress"></div></div>
+  <div class="screen" id="screen">
+    <h1>Hey! 👋</h1>
+    <p>Tap the cozy bear...</p>
+    <div class="tap-circle" onclick="nextStep(1)">🧸</div>
+  </div>
+</div>
+
+<script>
+  const screen = document.getElementById("screen");
+  const progress = document.getElementById("progress");
+
+  const contents = [
+    { 
+      h: "Just a small note 😊", 
+      p: "I think you’re a genuinely kind person. That's all. ✨", 
+      btn: "Next",
+      prog: "40%"
+    },
+    { 
+      h: "Honestly... 😅", 
+      p: "I usually don't send stuff like this, but I wanted to make sure you know.", 
+      btn: "Continue",
+      prog: "60%"
+    },
+    { 
+      h: "Tell me... 🤔", 
+      p: "Do you think I'm a good friend?", 
+      type: "choice",
+      prog: "80%"
+    }
+  ];
+
+  function nextStep(step) {
+    if (step <= contents.length) {
+      const data = contents[step-1];
+      progress.style.width = data.prog;
+      
+      if (data.type === "choice") {
+        screen.innerHTML = `
+          <h1>${data.h}</h1>
+          <p>${data.p}</p>
+          <div style="display:flex; gap:10px;">
+            <button onclick="finalMsg()">Yes! 😄</button>
+            <button id="no-btn" onmouseover="moveButton()" onclick="moveButton()">No 😤</button>
+          </div>
+        `;
+      } else {
+        screen.innerHTML = `
+          <h1>${data.h}</h1>
+          <p id="typewriter"></p>
+          <button onclick="nextStep(${step + 1})">${data.btn}</button>
+        `;
+        typeWriter(data.p);
+      }
+    }
+  }
+
+  function typeWriter(text) {
+    let i = 0;
+    const elem = document.getElementById("typewriter");
+    elem.innerHTML = "";
+    function type() {
+      if (i < text.length) {
+        elem.innerHTML += text.charAt(i);
+        i++;
+        setTimeout(type, 45); // Slightly faster typing for friendly vibe
+      }
+    }
+    type();
+  }
+
+  function moveButton() {
+    const btn = document.getElementById("no-btn");
+    const x = Math.random() * 180 - 90; // Moves randomly
+    const y = Math.random() * 180 - 90;
+    btn.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  function finalMsg() {
+    progress.style.width = "100%";
+    screen.innerHTML = `
+      <h1>That is amazing ✨</h1>
+      <p>Your opinion truly matters to me.<br><br>बस इतना ही कहना था 😊</p>
+      <button onclick="startBears()">Here's a small teddy parade 🧸</button>
+    `;
+  }
+
+  function startBears() {
+    // A mix of cute, friendly icons
+    const friendlyIcons = ["🧸", "✨", "⭐", "🐻"];
+    
+    for(let i = 0; i < 25; i++) {
+      setTimeout(() => {
+        const bear = document.createElement("div");
+        bear.className = "floating-bear";
+        
+        // Pick a random icon from the list
+        bear.innerHTML = friendlyIcons[Math.floor(Math.random() * friendlyIcons.length)];
+        
+        // Randomize placement, size, and rotation
+        bear.style.left = (Math.random() * 90 + 5) + "%"; 
+        bear.style.bottom = "-50px"; // Start off-screen
+        bear.style.fontSize = (Math.random() * 20 + 25) + "px"; // Big and small teddies
+
+        screen.appendChild(bear);
+        
+        // Remove from DOM after animation finishes
+        setTimeout(() => bear.remove(), 4000);
+      }, i * 120); // Spaced out parade
+    }
+  }
+</script>
+
+</body>
+</html>
